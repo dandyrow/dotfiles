@@ -10,7 +10,9 @@ let
         home.homeDirectory = "/home/dandyrow";
       };
       pkgs = { };
-      lib.mkMerge = x: x;
+      lib = lib // {
+        mkMerge = x: x;
+      };
     }).home.file;
 
   repoRoot = toString ../..;
@@ -28,5 +30,9 @@ lib.runTests {
   testAllConfigLinkTargetsExist = {
     expr = missing;
     expected = [ ];
+  };
+  testPrincipleLazinessSkillIsLinked = {
+    expr = builtins.elem "${dotfilesDir}/agents/.local/share/agents/skills/principle-laziness-protocol" targets;
+    expected = true;
   };
 }

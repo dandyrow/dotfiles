@@ -8,6 +8,19 @@ let
   dotfilesDir = "${config.home.homeDirectory}/.dotfiles";
   mkLink = relPath: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${relPath}";
   mkConfigLink = name: { ".config/${name}".source = mkLink "${name}/.config/${name}"; };
+  localSkillLinks =
+    lib.mapAttrs'
+      (
+        name: _:
+        lib.nameValuePair ".local/share/agents/skills/${name}" {
+          source = mkLink "agents/.local/share/agents/skills/${name}";
+        }
+      )
+      (
+        lib.filterAttrs (_: type: type == "directory") (
+          builtins.readDir ../../../agents/.local/share/agents/skills
+        )
+      );
 
   # Directories to stow from dotfiles repo.
   configLinks = [
@@ -37,8 +50,8 @@ in
       {
         ".local/share/gnupg/gpg.conf".source = mkLink "gnupg/.local/share/gnupg/gpg.conf";
         ".local/share/gnupg/gpg-agent.conf".source = mkLink "gnupg/.local/share/gnupg/gpg-agent.conf";
-        ".local/share/agents/skills/unslop".source = mkLink "agents/.local/share/agents/skills/unslop";
       }
+      localSkillLinks
     ]
   );
 }
