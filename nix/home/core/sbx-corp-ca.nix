@@ -1,27 +1,11 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
   kitDir = "${config.xdg.dataHome}/sbx/kits/corp-ca";
-  corpCaKit = pkgs.writeText "corp-ca.yaml" ''
-    # syntax=docker/sandbox-kit:3
-    schemaVersion: "3"
-    kind: mixin
-
-    build: |
-      FROM scratch
-      COPY corp.pem /usr/local/share/ca-certificates/corp.crt
-
-    capabilities:
-      - type: com.docker.sandbox/lifecycle@1
-        config:
-          install:
-            - command: update-ca-certificates
-              user: "0"
-  '';
+  corpCaKit = ./sbx-corp-ca/corp-ca.yaml;
 in
 {
   config = lib.mkIf config.dandyrow.isWork {
