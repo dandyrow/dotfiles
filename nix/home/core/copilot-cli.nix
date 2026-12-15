@@ -6,6 +6,11 @@
 }:
 let
   cfg = config.dandyrow;
+  caBundle =
+    if cfg.isStandalone then
+      "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+    else
+      "/etc/ssl/certs/ca-certificates.crt";
   wdx = pkgs.writeShellApplication {
     name = "wdx";
     runtimeInputs = [ pkgs.nodejs ];
@@ -36,11 +41,9 @@ in
     ];
 
     home.sessionVariables = {
-      NODE_EXTRA_CA_CERTS =
-        if cfg.isStandalone then
-          "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-        else
-          "/etc/ssl/certs/ca-certificates.crt";
+      NODE_EXTRA_CA_CERTS = caBundle;
+      # Copilot's native OpenSSL client ignores NODE_EXTRA_CA_CERTS.
+      SSL_CERT_FILE = caBundle;
     }
     // lib.optionalAttrs cfg.isStandalone {
       COPILOT_HOME = "${config.home.homeDirectory}/.config/copilot";
