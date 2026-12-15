@@ -1,0 +1,14 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+
+build: |
+  FROM scratch
+  COPY corp.pem /usr/local/share/ca-certificates/corp.crt
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: update-ca-certificates
+          user: "0"
