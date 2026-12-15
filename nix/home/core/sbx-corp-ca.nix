@@ -1,11 +1,12 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 let
   kitDir = "${config.xdg.dataHome}/sbx/kits/corp-ca";
-  descriptor = pkgs.writeText "corp-ca.yaml" ''
+  corpCaKit = pkgs.writeText "corp-ca.yaml" ''
     # syntax=docker/sandbox-kit:3
     schemaVersion: "3"
     kind: mixin
