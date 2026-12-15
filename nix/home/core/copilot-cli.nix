@@ -6,11 +6,8 @@
 }:
 let
   cfg = config.dandyrow;
-  caBundle =
-    if cfg.isStandalone then
-      "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-    else
-      "/etc/ssl/certs/ca-certificates.crt";
+  # Lets Copilot CLI trust the corp CA on WSL.
+  caBundle = "/etc/ssl/certs/ca-certificates.crt";
   wdx = pkgs.writeShellApplication {
     name = "wdx";
     runtimeInputs = [ pkgs.nodejs ];
