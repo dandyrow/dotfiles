@@ -32,28 +32,23 @@ nix build --no-link --print-out-paths .#nixosConfigurations.<host>.pkgs.<name>
 
 ## Gathering context
 
-Never guess attribute, option, or function names. Query the real thing with the CLI first (cheaper on context than an MCP server and always matches the pinned inputs):
+Never guess attribute, option, or function names. If `nix` is unavailable, say so rather than guessing. Query the host's own evaluation, which uses the pinned `flake.lock` (`nix search nixpkgs` and `nixpkgs#<pkg>` use the unpinned registry):
 
-| Need | Command |
+| Need | Command (`H=.#nixosConfigurations.<host>`) |
 | --- | --- |
-| Does a package exist / its attr name | `nix search nixpkgs <term>` |
-| Package metadata (version, license, platforms) | `nix eval --json nixpkgs#<pkg>.meta` |
-| Is an option defined, its type, default, description | `nix eval --json .#nixosConfigurations.<host>.options.<path>.type` (also `.default`, `.description`) |
-| Current value of an option on a host | `nix eval --json .#nixosConfigurations.<host>.config.<path>` |
-| Where a package/option is defined | `nix eval --raw nixpkgs#<pkg>.meta.position`; read the file in the flake input store path (`nix flake metadata --json`) |
-| Inspect an unfamiliar attrset or function | `nix repl .#` or `nix eval --expr` with `builtins.attrNames` / `builtins.functionArgs` |
+| Option type | `nix eval --raw $H.options.<path>.type.description` (`--json` on `.type` fails, it holds functions) |
+| Option default / description | `nix eval --json $H.options.<path>.default` (fails if there is no default or it holds functions), `.description` |
+| Current option value | `nix eval --json $H.config.<path>` |
+| Package version / source file | `nix eval --raw $H.pkgs.<name>.version`, `.meta.position` (read the file it points to) |
+| Home Manager option docs | same `.options` queries under `$H.options.home-manager.users` (only describes the submodule), values under `$H.config.home-manager.users.<user>` |
+| Unfamiliar attrset | `nix eval --json <ref> --apply builtins.attrNames` |
 | Pinned input revisions | `nix flake metadata` |
-| Why one derivation depends on another | `nix why-depends` |
 
-Use `--impure` for WSL as above. Home Manager options live under `.config.home-manager.users.<user>`.
+Use `--impure` for WSL as above. `nix search nixpkgs <term>` is fine for finding a package name, but check the version via `$H.pkgs`.
 
-## Lint and format
+## Formatting
 
-Run on changed `.nix` files before committing, if available (fall back to `nix run nixpkgs#<tool> --`):
-
-- `nixfmt` — formatting
-- `statix check` — anti-patterns
-- `deadnix` — unused bindings
+Run `nixfmt` on changed `.nix` files if installed.
 
 ## Runtime behaviour
 
