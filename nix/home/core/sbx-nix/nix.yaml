@@ -12,17 +12,11 @@ args:
 provides: ["nix@${{ kit.args.version }}"]
 
 build: |
-  FROM debian:trixie-slim AS build
-  ARG NIX_VERSION
-  RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils \
-      && useradd -m -u 1000 agent && mkdir -m 0755 /nix && chown agent /nix
-  USER agent
-  RUN curl -fsSL "https://releases.nixos.org/nix/nix-${NIX_VERSION}/install" -o /tmp/nix-install \
-      && sh /tmp/nix-install --no-daemon --no-channel-add
-  USER root
+  ARG NIX_VERSION=2.36.1
+  FROM nixos/nix:${NIX_VERSION} AS build
   RUN mkdir -p /out/usr/local/bin /out/etc/nix \
       && for b in nix nix-build nix-channel nix-collect-garbage nix-env nix-instantiate nix-shell nix-store; do \
-           ln -s "$(readlink -f /home/agent/.nix-profile/bin/$b)" "/out/usr/local/bin/$b"; \
+           ln -s "$(readlink -f /root/.nix-profile/bin/$b)" "/out/usr/local/bin/$b"; \
          done \
       && printf 'experimental-features = nix-command flakes\nsandbox = false\nssl-cert-file = /etc/ssl/certs/ca-certificates.crt\n' > /out/etc/nix/nix.conf
 
