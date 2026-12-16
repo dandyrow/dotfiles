@@ -40,7 +40,7 @@ Never guess attribute, option, or function names. If `nix` is unavailable, say s
 | Option default / description | `nix eval --json $H.options.<path>.default` (fails if there is no default or it holds functions), `.description` |
 | Current option value | `nix eval --json $H.config.<path>` |
 | Package version / source file | `nix eval --raw $H.pkgs.<name>.version`, `.meta.position` (read the file it points to) |
-| Home Manager option docs | same `.options` queries under `$H.options.home-manager.users` (only describes the submodule), values under `$H.config.home-manager.users.<user>` |
+| Home Manager option docs | `nix eval --raw $H.options.home-manager.users.type.getSubOptions --apply 'f: (f []).programs.git.enable.description'`; values under `$H.config.home-manager.users.<user>` |
 | Unfamiliar attrset | `nix eval --json <ref> --apply builtins.attrNames` |
 | Pinned input revisions | `nix flake metadata` |
 
