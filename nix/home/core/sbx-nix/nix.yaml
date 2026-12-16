@@ -1,0 +1,37 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Nix
+
+args:
+  version:
+    default: "2.36.1"
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    buildArg: NIX_VERSION
+
+provides: ["nix@${{ kit.args.version }}"]
+
+build: |
+  ARG NIX_VERSION=2.36.1
+  FROM nixos/nix:${NIX_VERSION} AS build
+  RUN mkdir -p /out/usr/local/bin /out/etc/nix \
+      && for b in nix nix-build nix-channel nix-collect-garbage nix-env nix-instantiate nix-shell nix-store; do \
+           ln -s "$(readlink -f /root/.nix-profile/bin/$b)" "/out/usr/local/bin/$b"; \
+         done \
+      && printf 'experimental-features = nix-command flakes\nsandbox = false\nssl-cert-file = /etc/ssl/certs/ca-certificates.crt\n' > /out/etc/nix/nix.conf
+
+  FROM scratch
+  COPY --from=build --chown=1000:1000 /nix /nix
+  COPY --from=build /out/ /
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - cache.nixos.org:443
+          - releases.nixos.org:443
+          - channels.nixos.org:443
+          - github.com:443
+          - api.github.com:443
+          - codeload.github.com:443
