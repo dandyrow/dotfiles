@@ -11,6 +11,7 @@ lib.mkIf config.dandyrow.isWork {
   home.packages = [
     pkgs.uv
     pkgs.gh
+    pkgs.databricks-cli
   ];
 
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
