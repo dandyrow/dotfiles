@@ -46,6 +46,7 @@
           "nvidia-kernel-modules"
           "nvidia-settings"
           "github-copilot-cli"
+          "databricks-cli"
           "docker-sbx"
           "steam"
           "steam-original"
