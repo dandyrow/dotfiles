@@ -46,6 +46,7 @@
           "nvidia-kernel-modules"
           "nvidia-settings"
           "github-copilot-cli"
+          # Required by ug configure, installed in nix/home/core/unity-gateway.nix.
           "databricks-cli"
           "docker-sbx"
           "steam"
