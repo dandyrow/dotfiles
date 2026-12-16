@@ -4,21 +4,23 @@
   ...
 }:
 let
-  kitDir = "${config.xdg.dataHome}/sbx/kits/corp-ca";
+  kitsDir = "${config.xdg.dataHome}/sbx/kits";
+  nixKit = ./sbx-nix/nix.yaml;
   corpCaKit = ./sbx-corp-ca/corp-ca.yaml;
 in
 {
-  config = lib.mkMerge [
-    { xdg.dataFile."sbx/kits/nix/nix.yaml".source = ./sbx-nix/nix.yaml; }
+  # Docker cannot read a kit whose descriptor is a symlink into the Nix store, so kits are installed as real files.
+  home.activation.sbxNixKit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run install -Dm644 ${nixKit} "${kitsDir}/nix/nix.yaml"
+  '';
 
-    (lib.mkIf config.dandyrow.isWork {
-      # A kit can only COPY files from its own directory, so assemble one around the out-of-repo corp.pem.
-      home.activation.sbxCorpCaKit = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-        if [ -f /etc/nixos/corp.pem ]; then
-          run install -Dm644 ${corpCaKit} "${kitDir}/corp-ca.yaml"
-          run install -Dm644 /etc/nixos/corp.pem "${kitDir}/corp.pem"
-        fi
-      '';
-    })
-  ];
+  # A kit can only COPY files from its own directory, so assemble one around the out-of-repo corp.pem.
+  home.activation.sbxCorpCaKit = lib.mkIf config.dandyrow.isWork (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ -f /etc/nixos/corp.pem ]; then
+        run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"
+        run install -Dm644 /etc/nixos/corp.pem "${kitsDir}/corp-ca/corp.pem"
+      fi
+    ''
+  );
 }
