@@ -17,7 +17,8 @@ build: |
   RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils \
       && useradd -m -u 1000 agent && mkdir -m 0755 /nix && chown agent /nix
   USER agent
-  RUN curl -fsSL "https://releases.nixos.org/nix/nix-${NIX_VERSION}/install" | sh -s -- --no-daemon --no-channel-add
+  RUN curl -fsSL "https://releases.nixos.org/nix/nix-${NIX_VERSION}/install" -o /tmp/nix-install \
+      && sh /tmp/nix-install --no-daemon --no-channel-add
   USER root
   RUN mkdir -p /out/usr/local/bin /out/etc/nix \
       && for b in nix nix-build nix-channel nix-collect-garbage nix-env nix-instantiate nix-shell nix-store; do \
