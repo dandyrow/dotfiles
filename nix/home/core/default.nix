@@ -7,6 +7,7 @@
     ./herdr.nix
     ./nvim.nix
     ./sbx-kits.nix
+    ./unity-gateway.nix
     ./vscode.nix
     ./work-identity.nix
     ./zsh.nix
