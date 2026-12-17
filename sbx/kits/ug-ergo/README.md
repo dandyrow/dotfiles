@@ -8,9 +8,9 @@ The Databricks token never enters the sandbox: `DATABRICKS_BEARER` is a sentinel
 ## Host setup (once)
 
 ```bash
-databricks auth login --host https://dbc-c998c209-5ff6.cloud.databricks.com
+databricks auth login --host https://<workspace-host>
 sbx secret set databricks --refresh 30m --command \
-  'databricks auth token --host https://dbc-c998c209-5ff6.cloud.databricks.com | jq -r .access_token'
+  'databricks auth token --host https://<workspace-host> | jq -r .access_token'
 sbx secret set ug-ergo-github --command 'gh auth token'
 ```
 
