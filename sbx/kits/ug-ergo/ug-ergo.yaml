@@ -1,0 +1,75 @@
+schemaVersion: "3"
+displayName: Unity Gateway (Ergo pilot)
+description: >-
+  Installs the Kainos ug build and configures it for GitHub Copilot against the
+  pilot Databricks workspace. The Databricks token stays on the host: the
+  sandbox sees a sentinel and the proxy injects the real bearer.
+
+kind: mixin
+provides: ["ug-ergo@1.0.0"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - github.com
+          - api.github.com
+          - raw.githubusercontent.com
+          - objects.githubusercontent.com
+          - release-assets.githubusercontent.com
+          - astral.sh
+          - pypi.org
+          - files.pythonhosted.org
+      runtime:
+        allow:
+          - dbc-c998c209-5ff6.cloud.databricks.com
+
+  # Private repo clone for `uv tool install`; install-only, revoked before the agent starts.
+  - type: com.docker.sandbox/credential@1
+    optional: true
+    description: GitHub access to the private ug repo during install
+    config:
+      service: github
+      phase: install
+      apiKey:
+        inject:
+          - {domain: github.com, scheme: basic, username: x-access-token}
+
+  # ug's DATABRICKS_BEARER escape hatch skips the browser OAuth flow entirely.
+  - type: com.docker.sandbox/credential@1
+    description: Databricks workspace bearer token for ug
+    config:
+      service: databricks
+      phase: runtime
+      apiKey:
+        name: DATABRICKS_BEARER
+        proxyManaged: true
+        inject:
+          - {domain: dbc-c998c209-5ff6.cloud.databricks.com, header: Authorization, format: "Bearer %s"}
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -e
+            curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+            export UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv/python
+            uv tool install --force "git+https://github.com/KainosSoftwareLtd/unity-gateway-ergo@ergo-native-responses"
+            chmod -R a+rX /opt/uv
+          user: "0"
+          description: Install uv and the Kainos ug build system-wide
+
+        - command: |
+            curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh \
+              || echo "Databricks CLI install failed; ug may prompt for it" >&2
+          user: "0"
+          description: Install the Databricks CLI (best effort)
+
+      startup:
+        - command: |
+            ug configure --workspace https://dbc-c998c209-5ff6.cloud.databricks.com --agents copilot </dev/null \
+              || echo "ug configure failed; run it manually in the sandbox" >&2
+          user: agent
+          env: [DATABRICKS_BEARER]
+          description: Point ug at the pilot workspace for Copilot
