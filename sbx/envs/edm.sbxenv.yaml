@@ -4,9 +4,9 @@ agent: copilot
 workspace: "@HOME@/Projects/work/EDM-AI"
 
 kits:
-  - "@HOME@/.local/share/sbx/kits/corp-ca"
-  - "@HOME@/.local/share/sbx/kits/ug-ergo"
-  - "@HOME@/.local/share/sbx/kits/edm-mcp"
+  - "@HOME@/.config/sbx/kits/corp-ca"
+  - "@HOME@/.config/sbx/kits/ug-ergo"
+  - "@HOME@/.config/sbx/kits/edm-mcp"
 
 mcp:
   servers:

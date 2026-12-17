@@ -5,7 +5,7 @@
   ...
 }:
 let
-  kitsDir = "${config.xdg.dataHome}/sbx/kits";
+  kitsDir = "${config.xdg.configHome}/sbx/kits";
   nixKit = ../../../sbx/kits/nix/nix.yaml;
   corpCaKit = ../../../sbx/kits/corp-ca/corp-ca.yaml;
   ugErgoKit = ../../../sbx/kits/ug-ergo/ug-ergo.yaml;

@@ -19,7 +19,7 @@ sbx secret set wdx-npm --command 'gh auth token'
 Use it through `sbx/envs/edm.sbxenv.yaml`, or compose it by hand:
 
 ```bash
-sbx create --name edm --kit ~/.local/share/sbx/kits/ug-ergo --kit ~/.local/share/sbx/kits/edm-mcp --static-mcp atlassian copilot ~/Projects/work/EDM-AI
+sbx create --name edm --kit ~/.config/sbx/kits/ug-ergo --kit ~/.config/sbx/kits/edm-mcp --static-mcp atlassian copilot ~/Projects/work/EDM-AI
 sbx run --name edm
 ```
 

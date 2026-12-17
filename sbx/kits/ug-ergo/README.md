@@ -19,7 +19,7 @@ The GitHub token is used only while the kit installs `ug` from the private repo.
 ## Use
 
 ```bash
-sbx create --name ug --kit ~/.local/share/sbx/kits/ug-ergo copilot ~/my-project
+sbx create --name ug --kit ~/.config/sbx/kits/ug-ergo copilot ~/my-project
 sbx run --name ug          # runs `ug copilot` through the Databricks gateway
 ```
 
