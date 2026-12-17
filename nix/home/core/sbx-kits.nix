@@ -7,6 +7,7 @@ let
   kitsDir = "${config.xdg.dataHome}/sbx/kits";
   nixKit = ./sbx-nix/nix.yaml;
   corpCaKit = ./sbx-corp-ca/corp-ca.yaml;
+  ugErgoKit = ./sbx-ug-ergo/ug-ergo.yaml;
 in
 {
   # Docker cannot read a kit whose descriptor is a symlink into the Nix store, so kits are installed as real files.
@@ -21,6 +22,12 @@ in
         run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"
         run install -Dm644 /etc/nixos/corp.pem "${kitsDir}/corp-ca/corp.pem"
       fi
+    ''
+  );
+
+  home.activation.sbxUgErgoKit = lib.mkIf config.dandyrow.isWork (
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run install -Dm644 ${ugErgoKit} "${kitsDir}/ug-ergo/ug-ergo.yaml"
     ''
   );
 }
