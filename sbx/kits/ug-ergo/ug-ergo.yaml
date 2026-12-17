@@ -51,8 +51,14 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       install:
+        # Kits like corp-ca order after this one, so their CA is not yet trusted when these hooks run.
+        - command: update-ca-certificates
+          user: "0"
+          description: Trust CA certificates already present in the overlay
+
         - command: |
             set -e
+            export UV_NATIVE_TLS=1 UV_SYSTEM_CERTS=1
             curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
             export UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv/python
             uv tool install --force "git+https://github.com/KainosSoftwareLtd/unity-gateway-ergo@ergo-native-responses"
