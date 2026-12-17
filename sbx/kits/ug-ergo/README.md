@@ -18,11 +18,10 @@ The GitHub token is used only while the kit installs `ug` from the private repo.
 
 ```bash
 sbx create --name ug --kit ./sbx/kits/ug-ergo copilot ~/my-project
-sbx run --name ug          # first start runs the install hooks and `ug configure`
-sbx exec -it ug ug copilot # Copilot through the Databricks gateway
+sbx run --name ug          # runs `ug copilot` through the Databricks gateway
 ```
 
-`sbx run` alone starts plain `copilot --yolo`, which bypasses `ug`; use `sbx exec` as above.
+The kit replaces the `copilot` command with a wrapper that runs `ug copilot`, so the default `sbx run` startup (`copilot --yolo`) goes through `ug`.
 Approve the credential bindings when `sbx` prompts.
 
 ## Untested assumptions

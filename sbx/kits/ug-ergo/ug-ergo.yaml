@@ -73,6 +73,33 @@ capabilities:
           user: "0"
           description: Install the Databricks CLI (best effort)
 
+        # Root hooks can leave agent-home dirs root-owned, which breaks copilot's cache extraction.
+        - command: |
+            for d in /home/agent/.cache /home/agent/.config /home/agent/.local; do
+              [ -e "$d" ] && chown -R agent:agent "$d"
+            done
+            true
+          user: "0"
+          description: Return agent home directories to the agent user
+
+        # The workload entrypoint is plain `copilot`; shadow it so `sbx run` goes through ug.
+        - command: |
+            set -e
+            p=$(command -v copilot)
+            if [ -L "$p" ]; then
+              real=$(readlink -f "$p")
+              rm "$p"
+            else
+              real="$p.real"
+              mv "$p" "$real"
+            fi
+            printf '%s\n' '#!/bin/sh' \
+              "if [ -n \"\$UG_COPILOT_WRAPPED\" ] || ! command -v ug >/dev/null 2>&1; then exec \"$real\" \"\$@\"; fi" \
+              'UG_COPILOT_WRAPPED=1 exec ug copilot "$@"' > "$p"
+            chmod 755 "$p"
+          user: "0"
+          description: Route copilot launches through ug copilot
+
       startup:
         - command: |
             ug configure --workspace https://dbc-c998c209-5ff6.cloud.databricks.com --agents copilot </dev/null \
