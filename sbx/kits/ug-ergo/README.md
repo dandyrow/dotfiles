@@ -1,7 +1,6 @@
 # ug-ergo sandbox kit
 
 Work machines only: Home Manager installs this kit to `$XDG_DATA_HOME/sbx/kits/ug-ergo` (see `nix/home/core/sbx-kits.nix`; the kit source lives here, outside Nix).
-The workspace host is kept out of the repo: put it (no scheme) in `/etc/nixos/databricks-host` and activation substitutes it for `@DATABRICKS_HOST@` in the installed copy.
 
 Docker Sandboxes (`sbx`) mixin that runs the Kainos `unity-gateway-ergo` build (`ug`) with GitHub Copilot.
 The Databricks token never enters the sandbox: `DATABRICKS_BEARER` is a sentinel and the `sbx` proxy injects the real bearer on requests to the workspace.
@@ -9,9 +8,9 @@ The Databricks token never enters the sandbox: `DATABRICKS_BEARER` is a sentinel
 ## Host setup (once)
 
 ```bash
-databricks auth login --host https://<workspace-host>
+databricks auth login --host https://dbc-c998c209-5ff6.cloud.databricks.com
 sbx secret set databricks --refresh 30m --command \
-  'databricks auth token --host https://<workspace-host> | jq -r .access_token'
+  'databricks auth token --host https://dbc-c998c209-5ff6.cloud.databricks.com | jq -r .access_token'
 sbx secret set ug-ergo-github --command 'gh auth token'
 ```
 
