@@ -9,6 +9,7 @@ let
   nixKit = ../../../sbx/kits/nix/nix.yaml;
   corpCaKit = ../../../sbx/kits/corp-ca/corp-ca.yaml;
   ugErgoKit = ../../../sbx/kits/ug-ergo/ug-ergo.yaml;
+  edmMcpKit = ../../../sbx/kits/edm-mcp/edm-mcp.yaml;
   envsDir = "${config.xdg.configHome}/sbx/envs";
   edmEnv = pkgs.writeText "edm.sbxenv.yaml" (
     builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (
@@ -26,6 +27,7 @@ in
   home.activation.sbxWorkKits = lib.mkIf config.dandyrow.isWork (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run install -Dm644 ${ugErgoKit} "${kitsDir}/ug-ergo/ug-ergo.yaml"
+      run install -Dm644 ${edmMcpKit} "${kitsDir}/edm-mcp/edm-mcp.yaml"
       run install -Dm644 ${edmEnv} "${envsDir}/edm.sbxenv.yaml"
 
       if [ -f /etc/nixos/corp.pem ]; then

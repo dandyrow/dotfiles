@@ -1,0 +1,95 @@
+schemaVersion: "3"
+displayName: EDM MCP servers
+description: >-
+  Registers the Workday Extend (wdx) MCP server for Copilot in a Docker sandbox.
+  Credentials stay on the host and are injected by the sbx proxy. Atlassian is
+  served by the sbx MCP gateway, registered on the host with sbx mcp add.
+
+kind: mixin
+provides: ["edm-mcp@1.0.0"]
+
+args:
+  nodeVersion:
+    default: 22.12.0
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: Node.js version to install, the base image has none
+  wdxVersion:
+    default: latest
+    pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
+    description: "@kainossoftwareltd/wdx version to install"
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - npm.pkg.github.com
+          - pkg-npm.githubusercontent.com
+          - registry.npmjs.org
+          - nodejs.org
+
+  - type: com.docker.sandbox/credential@1
+    optional: true
+    description: GitHub token with read:packages for the wdx npm package
+    config:
+      service: wdx-npm
+      phase: install
+      apiKey:
+        inject:
+          - {domain: npm.pkg.github.com, header: Authorization, format: "Bearer %s"}
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: update-ca-certificates
+          user: "0"
+          description: Trust CA certificates already present in the overlay
+
+        - command: |
+            set -e
+            case "$(uname -m)" in x86_64) a=x64 ;; aarch64) a=arm64 ;; *) echo "unsupported arch" >&2; exit 1 ;; esac
+            curl -fsSL "https://nodejs.org/dist/v${{ kit.args.nodeVersion }}/node-v${{ kit.args.nodeVersion }}-linux-$a.tar.gz" | tar -xz -C /usr/local --strip-components=1 --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md
+          user: "0"
+          description: Install Node.js
+
+        - command: |
+            set -e
+            export NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+            npm config set --location=global @kainossoftwareltd:registry https://npm.pkg.github.com
+            npm install -g "@kainossoftwareltd/wdx@${{ kit.args.wdxVersion }}"
+          user: "0"
+          description: Install the Workday Extend CLI
+
+        # ug configure rewrites this file later but preserves servers it does not own.
+        - command: |
+            set -e
+            mkdir -p /home/agent/.copilot
+            node -e '
+              const fs = require("fs");
+              const p = "/home/agent/.copilot/mcp-config.json";
+              let c = {};
+              try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
+              c.mcpServers = Object.assign(c.mcpServers || {}, {
+                "workday-extend": { type: "local", command: "wdx", args: ["mcp"], tools: ["*"] },
+              });
+              fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
+            '
+          user: agent
+          description: Register the wdx MCP server with Copilot
+
+        # settings.json survives ug re-registering the servers on every start.
+        - command: |
+            set -e
+            node -e '
+              const fs = require("fs");
+              const p = "/home/agent/.copilot/settings.json";
+              let c = {};
+              try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
+              const off = ["atlassian", "dbsql", "genie_one_mcp", "github", "gmail", "google_calendar",
+                "google_drive", "microsoft_365", "powerbi", "sandbox", "slack", "tableau", "web_search"]
+                .map((n) => "system-ai-" + n);
+              c.disabledMcpServers = [...new Set([...(c.disabledMcpServers || []), ...off])];
+              fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
+            '
+          user: agent
+          description: Disable the ug-provided system-ai MCP servers

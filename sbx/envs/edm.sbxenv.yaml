@@ -6,7 +6,7 @@ workspace: "@HOME@/Projects/work/EDM-AI"
 kits:
   - "@HOME@/.local/share/sbx/kits/corp-ca"
   - "@HOME@/.local/share/sbx/kits/ug-ergo"
-  - "@HOME@/Projects/work/EDM-AI/wd-product-ai/sbx/kits/edm-mcp"
+  - "@HOME@/.local/share/sbx/kits/edm-mcp"
 
 mcp:
   servers:
