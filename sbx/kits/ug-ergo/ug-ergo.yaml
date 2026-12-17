@@ -61,7 +61,7 @@ capabilities:
             set -e
             export UV_NATIVE_TLS=1 UV_SYSTEM_CERTS=1
             curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
-            export UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv/python
+            export UV_TOOL_DIR=/opt/uv/tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_CACHE_DIR=/opt/uv/cache
             uv tool install --force "git+https://github.com/KainosSoftwareLtd/unity-gateway-ergo@ergo-native-responses"
             chmod -R a+rX /opt/uv
           user: "0"
