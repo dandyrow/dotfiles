@@ -15,7 +15,6 @@ let
       builtins.readFile ../../../sbx/envs/edm.sbxenv.yaml
     )
   );
-  edmEnvExample = ../../../sbx/envs/local.sbxenv.yaml.example;
 in
 {
   # Docker cannot read a kit whose descriptor is a symlink into the Nix store, so kits are installed as real files.
@@ -28,7 +27,6 @@ in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run install -Dm644 ${ugErgoKit} "${kitsDir}/ug-ergo/ug-ergo.yaml"
       run install -Dm644 ${edmEnv} "${envsDir}/edm.sbxenv.yaml"
-      run install -Dm644 ${edmEnvExample} "${envsDir}/local.sbxenv.yaml.example"
 
       if [ -f /etc/nixos/corp.pem ]; then
         run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"

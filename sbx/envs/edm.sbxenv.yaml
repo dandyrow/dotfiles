@@ -16,3 +16,8 @@ mcp:
 secrets:
   wdx-npm:
     command: gh auth token
+  databricks:
+    command: databricks auth token --host https://dbc-c998c209-5ff6.cloud.databricks.com | jq -r .access_token
+    refresh: 30m
+  ug-ergo-github:
+    command: gh auth token
