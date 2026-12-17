@@ -1,0 +1,18 @@
+schemaVersion: "1"
+name: edm
+agent: copilot
+workspace: "@HOME@/Projects/work/EDM-AI"
+
+kits:
+  - "@HOME@/.local/share/sbx/kits/corp-ca"
+  - "@HOME@/.local/share/sbx/kits/ug-ergo"
+  - "@HOME@/Projects/work/EDM-AI/wd-product-ai/sbx/kits/edm-mcp"
+
+mcp:
+  servers:
+    - name: atlassian
+      url: https://mcp.atlassian.com/v2/mcp
+
+secrets:
+  wdx-npm:
+    command: gh auth token

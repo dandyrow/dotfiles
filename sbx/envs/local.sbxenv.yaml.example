@@ -1,0 +1,6 @@
+secrets:
+  databricks:
+    command: databricks auth token --host https://<workspace-host> | jq -r .access_token
+    refresh: 30m
+  ug-ergo-github:
+    command: gh auth token
