@@ -9,7 +9,7 @@ The Databricks token never enters the sandbox: `DATABRICKS_BEARER` is a sentinel
 databricks auth login --host https://dbc-c998c209-5ff6.cloud.databricks.com
 sbx secret set databricks --refresh 30m --command \
   'databricks auth token --host https://dbc-c998c209-5ff6.cloud.databricks.com | jq -r .access_token'
-sbx secret set github --command 'gh auth token'
+sbx secret set ug-ergo-github --command 'gh auth token'
 ```
 
 The GitHub token is used only while the kit installs `ug` from the private repo.

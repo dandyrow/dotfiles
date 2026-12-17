@@ -30,7 +30,7 @@ capabilities:
     optional: true
     description: GitHub access to the private ug repo during install
     config:
-      service: github
+      service: ug-ergo-github
       phase: install
       apiKey:
         inject:
