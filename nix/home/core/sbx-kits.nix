@@ -15,19 +15,15 @@ in
     run install -Dm644 ${nixKit} "${kitsDir}/nix/nix.yaml"
   '';
 
-  # A kit can only COPY files from its own directory, so assemble one around the out-of-repo corp.pem.
-  home.activation.sbxCorpCaKit = lib.mkIf config.dandyrow.isWork (
+  # corp-ca can only COPY files from its own directory, so it is assembled around the out-of-repo corp.pem.
+  home.activation.sbxWorkKits = lib.mkIf config.dandyrow.isWork (
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run install -Dm644 ${ugErgoKit} "${kitsDir}/ug-ergo/ug-ergo.yaml"
+
       if [ -f /etc/nixos/corp.pem ]; then
         run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"
         run install -Dm644 /etc/nixos/corp.pem "${kitsDir}/corp-ca/corp.pem"
       fi
-    ''
-  );
-
-  home.activation.sbxUgErgoKit = lib.mkIf config.dandyrow.isWork (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run install -Dm644 ${ugErgoKit} "${kitsDir}/ug-ergo/ug-ergo.yaml"
     ''
   );
 }
