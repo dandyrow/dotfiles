@@ -24,7 +24,7 @@ capabilities:
           - files.pythonhosted.org
       runtime:
         allow:
-          - dbc-c998c209-5ff6.cloud.databricks.com
+          - "@DATABRICKS_HOST@"
 
   # Private repo clone for `uv tool install`; install-only, revoked before the agent starts.
   - type: com.docker.sandbox/credential@1
@@ -47,7 +47,7 @@ capabilities:
         name: DATABRICKS_BEARER
         proxyManaged: true
         inject:
-          - {domain: dbc-c998c209-5ff6.cloud.databricks.com, header: Authorization, format: "Bearer %s"}
+          - {domain: "@DATABRICKS_HOST@", header: Authorization, format: "Bearer %s"}
 
   - type: com.docker.sandbox/lifecycle@1
     config:
@@ -102,7 +102,7 @@ capabilities:
 
       startup:
         - command: |
-            ug configure --workspace https://dbc-c998c209-5ff6.cloud.databricks.com --agents copilot </dev/null \
+            ug configure --workspace https://@DATABRICKS_HOST@ --agents copilot </dev/null \
               || echo "ug configure failed; run it manually in the sandbox" >&2
           user: agent
           env: [DATABRICKS_BEARER]
