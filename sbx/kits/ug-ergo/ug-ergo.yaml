@@ -19,6 +19,7 @@ capabilities:
           - objects.githubusercontent.com
           - release-assets.githubusercontent.com
           - astral.sh
+          - releases.astral.sh
           - pypi.org
           - files.pythonhosted.org
       runtime:
