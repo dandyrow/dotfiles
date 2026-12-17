@@ -5,9 +5,9 @@
 }:
 let
   kitsDir = "${config.xdg.dataHome}/sbx/kits";
-  nixKit = ./sbx-nix/nix.yaml;
-  corpCaKit = ./sbx-corp-ca/corp-ca.yaml;
-  ugErgoKit = ./sbx-ug-ergo/ug-ergo.yaml;
+  nixKit = ../../../sbx/kits/nix/nix.yaml;
+  corpCaKit = ../../../sbx/kits/corp-ca/corp-ca.yaml;
+  ugErgoKit = ../../../sbx/kits/ug-ergo/ug-ergo.yaml;
 in
 {
   # Docker cannot read a kit whose descriptor is a symlink into the Nix store, so kits are installed as real files.

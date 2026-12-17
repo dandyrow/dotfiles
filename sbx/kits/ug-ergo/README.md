@@ -1,6 +1,6 @@
 # ug-ergo sandbox kit
 
-Work machines only: Home Manager installs this kit to `$XDG_DATA_HOME/sbx/kits/ug-ergo` (see `nix/home/core/sbx-kits.nix`).
+Work machines only: Home Manager installs this kit to `$XDG_DATA_HOME/sbx/kits/ug-ergo` (see `nix/home/core/sbx-kits.nix`; the kit source lives here, outside Nix).
 
 Docker Sandboxes (`sbx`) mixin that runs the Kainos `unity-gateway-ergo` build (`ug`) with GitHub Copilot.
 The Databricks token never enters the sandbox: `DATABRICKS_BEARER` is a sentinel and the `sbx` proxy injects the real bearer on requests to the workspace.
