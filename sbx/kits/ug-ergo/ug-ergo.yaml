@@ -81,8 +81,8 @@ capabilities:
 
         # Root hooks can leave agent-home dirs root-owned, which breaks copilot's cache extraction.
         - command: |
-            for d in /home/agent/.cache /home/agent/.config /home/agent/.local; do
-              [ -e "$d" ] && chown -R agent:agent "$d"
+            for agent_dir in /home/agent/.cache /home/agent/.config /home/agent/.local; do
+              [ -e "$agent_dir" ] && chown -R agent:agent "$agent_dir"
             done
             true
           user: "0"
@@ -91,18 +91,18 @@ capabilities:
         # The workload entrypoint is plain `copilot`; shadow it so `sbx run` goes through ug.
         - command: |
             set -e
-            p=$(command -v copilot)
-            if [ -L "$p" ]; then
-              real=$(readlink -f "$p")
-              rm "$p"
+            copilot_path=$(command -v copilot)
+            if [ -L "$copilot_path" ]; then
+              real_copilot=$(readlink -f "$copilot_path")
+              rm "$copilot_path"
             else
-              real="$p.real"
-              mv "$p" "$real"
+              real_copilot="$copilot_path.real"
+              mv "$copilot_path" "$real_copilot"
             fi
             printf '%s\n' '#!/bin/sh' \
-              "if [ -n \"\$UG_COPILOT_WRAPPED\" ] || ! command -v ug >/dev/null 2>&1; then exec \"$real\" \"\$@\"; fi" \
-              'UG_COPILOT_WRAPPED=1 exec ug copilot "$@"' > "$p"
-            chmod 755 "$p"
+              "if [ -n \"\$UG_COPILOT_WRAPPED\" ] || ! command -v ug >/dev/null 2>&1; then exec \"$real_copilot\" \"\$@\"; fi" \
+              'UG_COPILOT_WRAPPED=1 exec ug copilot "$@"' > "$copilot_path"
+            chmod 755 "$copilot_path"
           user: "0"
           description: Route copilot launches through ug copilot
 
@@ -116,18 +116,18 @@ capabilities:
 
         - command: |
             [ "${{ kit.args.systemAiMcp }}" = remove ] || exit 0
-            py="$(UV_PYTHON_INSTALL_DIR=/opt/uv/python uv python find)"
-            "$py" - <<'PY'
+            python_bin="$(UV_PYTHON_INSTALL_DIR=/opt/uv/python uv python find)"
+            "$python_bin" - <<'PY'
             import json, os
-            p = os.path.expanduser("~/.copilot/mcp-config.json")
+            config_path = os.path.expanduser("~/.copilot/mcp-config.json")
             try:
-                c = json.load(open(p))
+                config = json.load(open(config_path))
             except (OSError, ValueError):
                 raise SystemExit(0)
-            s = c.get("mcpServers", {})
-            for k in [k for k in s if k.startswith("system-ai-")]:
-                del s[k]
-            json.dump(c, open(p, "w"), indent=2)
+            servers = config.get("mcpServers", {})
+            for name in [name for name in servers if name.startswith("system-ai-")]:
+                del servers[name]
+            json.dump(config, open(config_path, "w"), indent=2)
             PY
           user: agent
           description: Remove the system-ai MCP servers ug registered
