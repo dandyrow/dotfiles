@@ -5,7 +5,9 @@ workspace: "@HOME@/Projects/work/EDM-AI"
 
 kits:
   - "@HOME@/.config/sbx/kits/corp-ca"
-  - "@HOME@/.config/sbx/kits/ug-ergo"
+  - source: "@HOME@/.config/sbx/kits/ug-ergo"
+    args:
+      systemAiMcp: remove
   - "@HOME@/.config/sbx/kits/edm-mcp"
 
 mcp:

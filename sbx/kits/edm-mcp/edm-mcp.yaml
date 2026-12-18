@@ -77,19 +77,3 @@ capabilities:
           user: agent
           description: Register the wdx MCP server with Copilot
 
-        # settings.json survives ug re-registering the servers on every start.
-        - command: |
-            set -e
-            node -e '
-              const fs = require("fs");
-              const p = "/home/agent/.copilot/settings.json";
-              let c = {};
-              try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
-              const off = ["atlassian", "dbsql", "genie_one_mcp", "github", "gmail", "google_calendar",
-                "google_drive", "microsoft_365", "powerbi", "sandbox", "slack", "tableau", "web_search"]
-                .map((n) => "system-ai-" + n);
-              c.disabledMcpServers = [...new Set([...(c.disabledMcpServers || []), ...off])];
-              fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
-            '
-          user: agent
-          description: Disable the ug-provided system-ai MCP servers
