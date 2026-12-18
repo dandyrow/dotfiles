@@ -1,0 +1,8 @@
+schemaVersion: "1"
+name: dotfiles
+agent: copilot
+workspace:
+  path: .
+  clone: true
+kits:
+  - /home/dandyrow/.local/share/sbx/kits/nix
