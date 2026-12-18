@@ -4,7 +4,7 @@
 
 ```bash
 sbx env run ~/.config/sbx/envs/edm.sbxenv.yaml
-# a new sandbox opens the Atlassian login on the host; re-run `sbx mcp auth atlassian` if it expires
+# authorise Atlassian once on the host with `sbx mcp auth atlassian`, and again if it expires
 ```
 
 - `@HOME@` is substituted at install time.
