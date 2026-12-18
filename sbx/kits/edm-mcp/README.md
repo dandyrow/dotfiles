@@ -23,5 +23,7 @@ sbx create --name edm --kit ~/.config/sbx/kits/ug-ergo --kit ~/.config/sbx/kits/
 sbx run --name edm
 ```
 
+Set `--kit-arg productAiDir=<path>` to a mounted `wd-product-ai` checkout and each boot links its `skills/*` and `.github/agents/*` into `~/.copilot/skills` and `~/.copilot/agents`. The links point into the workspace mount, so host edits apply live; restart Copilot to reload.
+
 Pin the wdx version with `--kit-arg wdxVersion=0.10.1`.
 

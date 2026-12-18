@@ -17,6 +17,10 @@ args:
     default: latest
     pattern: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
     description: "@kainossoftwareltd/wdx version to install"
+  productAiDir:
+    default: ""
+    pattern: '^(/.*)?$'
+    description: Mounted wd-product-ai checkout whose skills and agents are linked into Copilot, empty to skip
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1
@@ -77,3 +81,22 @@ capabilities:
           user: agent
           description: Register the wdx MCP server with Copilot
 
+      startup:
+        # Per-item links so Copilot finds them in its personal dirs and edits on the host show up live.
+        - command: |
+            product_ai_dir="${{ kit.args.productAiDir }}"
+            [ -n "$product_ai_dir" ] || exit 0
+            link_entries() {
+              source_dir="$1"
+              copilot_dir="$2"
+              mkdir -p "$copilot_dir"
+              find "$copilot_dir" -maxdepth 1 -xtype l -delete
+              for entry in "$source_dir"/*; do
+                [ -e "$entry" ] && ln -sfn "$entry" "$copilot_dir/$(basename "$entry")"
+              done
+              return 0
+            }
+            link_entries "$product_ai_dir/skills" /home/agent/.copilot/skills
+            link_entries "$product_ai_dir/.github/agents" /home/agent/.copilot/agents
+          user: agent
+          description: Link wd-product-ai skills and agents into Copilot
