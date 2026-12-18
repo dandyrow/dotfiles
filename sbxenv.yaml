@@ -5,4 +5,4 @@ workspace:
   path: .
   clone: true
 kits:
-  - /home/dandyrow/.local/share/sbx/kits/nix
+  - /home/dandyrow/.config/sbx/kits/nix
