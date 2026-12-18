@@ -1,0 +1,23 @@
+schemaVersion: "1"
+name: edm
+agent: copilot
+workspace: "@HOME@/Projects/work/EDM-AI"
+
+kits:
+  - "@HOME@/.config/sbx/kits/corp-ca"
+  - "@HOME@/.config/sbx/kits/ug-ergo"
+  - "@HOME@/.config/sbx/kits/edm-mcp"
+
+mcp:
+  servers:
+    - name: atlassian
+      url: https://mcp.atlassian.com/v2/mcp
+
+secrets:
+  wdx-npm:
+    command: gh auth token
+  databricks:
+    command: databricks auth token --host https://dbc-c998c209-5ff6.cloud.databricks.com | jq -r .access_token
+    refresh: 30m
+  ug-ergo-github:
+    command: gh auth token
