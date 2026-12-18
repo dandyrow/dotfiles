@@ -4,7 +4,6 @@ agent: copilot
 workspace: "@HOME@/Projects/work/EDM-AI"
 
 kits:
-  - "@HOME@/.config/sbx/kits/corp-ca"
   - source: "@HOME@/.config/sbx/kits/ug-ergo"
     args:
       systemAiMcp: remove

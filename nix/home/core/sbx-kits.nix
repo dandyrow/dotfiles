@@ -11,11 +11,13 @@ let
   ugErgoKit = ../../../sbx/kits/ug-ergo/ug-ergo.yaml;
   edmMcpKit = ../../../sbx/kits/edm-mcp/edm-mcp.yaml;
   envsDir = "${config.xdg.configHome}/sbx/envs";
-  edmEnv = pkgs.writeText "edm.sbxenv.yaml" (
-    builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (
-      builtins.readFile ../../../sbx/envs/edm.sbxenv.yaml
-    )
-  );
+  substituteHome =
+    name: file:
+    pkgs.writeText name (
+      builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (builtins.readFile file)
+    );
+  edmEnv = substituteHome "edm.sbxenv.yaml" ../../../sbx/envs/edm.sbxenv.yaml;
+  localEnv = substituteHome "local.sbxenv.yaml" ../../../sbx/envs/local.sbxenv.yaml;
 in
 {
   # Docker cannot read a kit whose descriptor is a symlink into the Nix store, so kits are installed as real files.
@@ -33,6 +35,7 @@ in
       if [ -f /etc/nixos/corp.pem ]; then
         run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"
         run install -Dm644 /etc/nixos/corp.pem "${kitsDir}/corp-ca/corp.pem"
+        run install -Dm644 ${localEnv} "${envsDir}/local.sbxenv.yaml"
       fi
     ''
   );

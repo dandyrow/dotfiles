@@ -1,0 +1,4 @@
+schemaVersion: "1"
+
+kits:
+  - "@HOME@/.config/sbx/kits/corp-ca"
