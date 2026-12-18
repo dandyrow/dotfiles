@@ -26,6 +26,10 @@ sbx run --name ug          # runs `ug copilot` through the Databricks gateway
 The kit replaces the `copilot` command with a wrapper that runs `ug copilot`, so the default `sbx run` startup (`copilot --yolo`) goes through `ug`.
 Approve the credential bindings when `sbx` prompts.
 
+## Arguments
+
+`systemAiMcp` (`keep` or `remove`, default `keep`): `remove` deletes the `system-ai-*` MCP servers that `ug configure` registers for Copilot, right after it runs.
+
 ## Untested assumptions
 
 - The proxy overwrites `Authorization` on workspace requests made by `ug`'s loopback proxy.

@@ -8,6 +8,12 @@ description: >-
 kind: mixin
 provides: ["ug-ergo@1.0.0"]
 
+args:
+  systemAiMcp:
+    default: keep
+    pattern: '^(keep|remove)$'
+    description: remove deletes the system-ai-* MCP servers that ug registers for Copilot
+
 capabilities:
   - type: com.docker.sandbox/network-policy@1
     config:
@@ -107,3 +113,21 @@ capabilities:
           user: agent
           env: [DATABRICKS_BEARER]
           description: Point ug at the pilot workspace for Copilot
+
+        - command: |
+            [ "${{ kit.args.systemAiMcp }}" = remove ] || exit 0
+            py="$(UV_PYTHON_INSTALL_DIR=/opt/uv/python uv python find)"
+            "$py" - <<'PY'
+            import json, os
+            p = os.path.expanduser("~/.copilot/mcp-config.json")
+            try:
+                c = json.load(open(p))
+            except (OSError, ValueError):
+                raise SystemExit(0)
+            s = c.get("mcpServers", {})
+            for k in [k for k in s if k.startswith("system-ai-")]:
+                del s[k]
+            json.dump(c, open(p, "w"), indent=2)
+            PY
+          user: agent
+          description: Remove the system-ai MCP servers ug registered
