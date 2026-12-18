@@ -26,4 +26,4 @@ sbx run --name edm
 Pin the wdx version with `--kit-arg wdxVersion=0.10.1`.
 
 The kit also disables ug's `system-ai-*` MCP servers through `disabledMcpServers` in Copilot's `settings.json`.
-Re-enable one with `copilot mcp enable <name>`.
+A startup hook also deletes them from `mcp-config.json` after `ug configure` re-adds them.

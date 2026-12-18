@@ -93,3 +93,17 @@ capabilities:
             '
           user: agent
           description: Disable the ug-provided system-ai MCP servers
+
+      startup:
+        # ug configure re-registers these on every boot, so the install-time disable list is only a fallback.
+        - command: |
+            node -e '
+              const fs = require("fs");
+              const p = "/home/agent/.copilot/mcp-config.json";
+              let c;
+              try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch { process.exit(0); }
+              for (const k of Object.keys(c.mcpServers || {})) if (k.startsWith("system-ai-")) delete c.mcpServers[k];
+              fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
+            '
+          user: agent
+          description: Remove the ug-provided system-ai MCP servers
