@@ -11,6 +11,12 @@ let
   ugErgoKit = ../../../sbx/kits/ug-ergo/ug-ergo.yaml;
   edmMcpKit = ../../../sbx/kits/edm-mcp/edm-mcp.yaml;
   envsDir = "${config.xdg.configHome}/sbx/envs";
+  dotfilesDir = "${config.home.homeDirectory}/.dotfiles";
+  dotfilesLocalEnv = pkgs.writeText "local.sbxenv.yaml" ''
+    schemaVersion: "1"
+    kits:
+      - ${kitsDir}/corp-ca
+  '';
   edmEnv = pkgs.writeText "edm.sbxenv.yaml" (
     builtins.replaceStrings [ "@HOME@" ] [ config.home.homeDirectory ] (
       builtins.readFile ../../../sbx/envs/edm.sbxenv.yaml
@@ -33,6 +39,7 @@ in
       if [ -f /etc/nixos/corp.pem ]; then
         run install -Dm644 ${corpCaKit} "${kitsDir}/corp-ca/corp-ca.yaml"
         run install -Dm644 /etc/nixos/corp.pem "${kitsDir}/corp-ca/corp.pem"
+        run install -Dm644 ${dotfilesLocalEnv} "${dotfilesDir}/local.sbxenv.yaml"
       fi
     ''
   );
