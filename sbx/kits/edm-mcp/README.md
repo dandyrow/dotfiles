@@ -1,10 +1,19 @@
 # edm-mcp sandbox kit
 
-Docker Sandboxes (`sbx`) mixin that gives Copilot the Workday Extend MCP server.
-Atlassian comes from the sbx MCP gateway instead: `sbx mcp add atlassian --url https://mcp.atlassian.com/v2/mcp`.
+Docker Sandboxes (`sbx`) mixin that gives Copilot the Workday Extend and Atlassian MCP servers.
 Credentials stay on the host; the `sbx` proxy injects them.
 
 ## Host setup (once)
+
+```bash
+# Atlassian API token (id.atlassian.com > Security > API tokens) as one `email:token` line, see atlassian-mcp.example
+cp sbx/kits/edm-mcp/atlassian-mcp.example ~/.config/sbx/atlassian-mcp
+chmod 600 ~/.config/sbx/atlassian-mcp
+$EDITOR ~/.config/sbx/atlassian-mcp
+```
+
+The env file turns that file into the `atlassian-mcp` secret (base64 of `email:token`), which the kit injects as `Authorization: Basic` for `mcp.atlassian.com`.
+Your org admin must allow API-token auth for the Rovo MCP server.
 
 ```bash
 # GitHub token with read:packages, used only while installing wdx
@@ -16,12 +25,7 @@ sbx secret set wdx-npm --command 'gh auth token'
 
 ## Use
 
-Use it through `sbx/envs/edm.sbxenv.yaml`, or compose it by hand:
-
-```bash
-sbx create --name edm --kit ~/.config/sbx/kits/ug-ergo --kit ~/.config/sbx/kits/edm-mcp --static-mcp atlassian copilot ~/Projects/work/EDM-AI
-sbx run --name edm
-```
+Use it through `sbx/envs/edm.sbxenv.yaml`, which also declares the `atlassian-mcp` secret. Composing it by hand needs `sbx secret set atlassian-mcp` first.
 
 Set `--kit-arg productAiDir=<path>` to a mounted `wd-product-ai` checkout and each boot links its `skills/*` and `.github/agents/*` into `~/.copilot/skills` and `~/.copilot/agents`. The links point into the workspace mount, so host edits apply live; restart Copilot to reload.
 
