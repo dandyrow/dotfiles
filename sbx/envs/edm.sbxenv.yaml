@@ -21,3 +21,9 @@ secrets:
     refresh: 30m
   ug-ergo-github:
     command: gh auth token
+
+lifecycle:
+  postCreate:
+    - name: Authorise Atlassian MCP
+      command: sbx mcp auth atlassian
+      timeout: 3m
