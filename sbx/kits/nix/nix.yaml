@@ -15,8 +15,8 @@ build: |
   ARG NIX_VERSION=2.36.1
   FROM nixos/nix:${NIX_VERSION} AS build
   RUN mkdir -p /out/usr/local/bin /out/etc/nix \
-      && for b in nix nix-build nix-channel nix-collect-garbage nix-env nix-instantiate nix-shell nix-store; do \
-           ln -s "$(readlink -f /root/.nix-profile/bin/$b)" "/out/usr/local/bin/$b"; \
+      && for binary_name in nix nix-build nix-channel nix-collect-garbage nix-env nix-instantiate nix-shell nix-store; do \
+           ln -s "$(readlink -f /root/.nix-profile/bin/$binary_name)" "/out/usr/local/bin/$binary_name"; \
          done \
       && printf 'experimental-features = nix-command flakes\nsandbox = false\nssl-cert-file = /etc/ssl/certs/ca-certificates.crt\n' > /out/etc/nix/nix.conf
 

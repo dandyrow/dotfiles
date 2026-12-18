@@ -51,8 +51,8 @@ capabilities:
 
         - command: |
             set -e
-            case "$(uname -m)" in x86_64) a=x64 ;; aarch64) a=arm64 ;; *) echo "unsupported arch" >&2; exit 1 ;; esac
-            curl -fsSL "https://nodejs.org/dist/v${{ kit.args.nodeVersion }}/node-v${{ kit.args.nodeVersion }}-linux-$a.tar.gz" | tar -xz -C /usr/local --strip-components=1 --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md
+            case "$(uname -m)" in x86_64) node_arch=x64 ;; aarch64) node_arch=arm64 ;; *) echo "unsupported arch" >&2; exit 1 ;; esac
+            curl -fsSL "https://nodejs.org/dist/v${{ kit.args.nodeVersion }}/node-v${{ kit.args.nodeVersion }}-linux-$node_arch.tar.gz" | tar -xz -C /usr/local --strip-components=1 --exclude=CHANGELOG.md --exclude=LICENSE --exclude=README.md
           user: "0"
           description: Install Node.js
 
@@ -70,13 +70,13 @@ capabilities:
             mkdir -p /home/agent/.copilot
             node -e '
               const fs = require("fs");
-              const p = "/home/agent/.copilot/mcp-config.json";
-              let c = {};
-              try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
-              c.mcpServers = Object.assign(c.mcpServers || {}, {
+              const configPath = "/home/agent/.copilot/mcp-config.json";
+              let config = {};
+              try { config = JSON.parse(fs.readFileSync(configPath, "utf8")); } catch {}
+              config.mcpServers = Object.assign(config.mcpServers || {}, {
                 "workday-extend": { type: "local", command: "wdx", args: ["mcp"], tools: ["*"] },
               });
-              fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
+              fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n");
             '
           user: agent
           description: Register the wdx MCP server with Copilot
