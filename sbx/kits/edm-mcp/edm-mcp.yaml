@@ -84,17 +84,19 @@ capabilities:
       startup:
         # Per-item links so Copilot finds them in its personal dirs and edits on the host show up live.
         - command: |
-            d="${{ kit.args.productAiDir }}"
-            [ -n "$d" ] || exit 0
-            link() {
-              mkdir -p "$2"
-              find "$2" -maxdepth 1 -xtype l -delete
-              for p in "$1"/*; do
-                [ -e "$p" ] && ln -sfn "$p" "$2/$(basename "$p")"
+            product_ai_dir="${{ kit.args.productAiDir }}"
+            [ -n "$product_ai_dir" ] || exit 0
+            link_entries() {
+              source_dir="$1"
+              copilot_dir="$2"
+              mkdir -p "$copilot_dir"
+              find "$copilot_dir" -maxdepth 1 -xtype l -delete
+              for entry in "$source_dir"/*; do
+                [ -e "$entry" ] && ln -sfn "$entry" "$copilot_dir/$(basename "$entry")"
               done
               return 0
             }
-            link "$d/skills" /home/agent/.copilot/skills
-            link "$d/.github/agents" /home/agent/.copilot/agents
+            link_entries "$product_ai_dir/skills" /home/agent/.copilot/skills
+            link_entries "$product_ai_dir/.github/agents" /home/agent/.copilot/agents
           user: agent
           description: Link wd-product-ai skills and agents into Copilot
