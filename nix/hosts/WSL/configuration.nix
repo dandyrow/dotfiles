@@ -57,6 +57,7 @@ in
     description = "Docker Sandboxes daemon (sbx)";
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
+    path = [ pkgs.git ];
     serviceConfig = {
       Type = "simple";
       User = primaryUser;
