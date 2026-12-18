@@ -12,9 +12,12 @@ kits:
     args:
       productAiDir: "@HOME@/Projects/work/EDM-AI/wd-product-ai"
 
+mcp:
+  servers:
+    - name: atlassian
+      url: https://mcp.atlassian.com/v2/mcp
+
 secrets:
-  atlassian-mcp:
-    command: tr -d '\n' < @HOME@/.config/sbx/atlassian-mcp | base64 -w0
   wdx-npm:
     command: gh auth token
   databricks:

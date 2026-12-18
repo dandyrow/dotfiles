@@ -1,8 +1,9 @@
 schemaVersion: "3"
 displayName: EDM MCP servers
 description: >-
-  Registers the Workday Extend (wdx) and Atlassian MCP servers for Copilot in a
-  Docker sandbox. Credentials stay on the host and are injected by the sbx proxy.
+  Registers the Workday Extend (wdx) MCP server for Copilot in a Docker sandbox.
+  Credentials stay on the host and are injected by the sbx proxy. Atlassian is
+  served by the sbx MCP gateway, registered on the host with sbx mcp add.
 
 kind: mixin
 provides: ["edm-mcp@1.0.0"]
@@ -30,9 +31,6 @@ capabilities:
           - pkg-npm.githubusercontent.com
           - registry.npmjs.org
           - nodejs.org
-      runtime:
-        allow:
-          - mcp.atlassian.com
 
   - type: com.docker.sandbox/credential@1
     optional: true
@@ -43,17 +41,6 @@ capabilities:
       apiKey:
         inject:
           - {domain: npm.pkg.github.com, header: Authorization, format: "Bearer %s"}
-
-  # Proxy adds the header outbound, so the token never enters the sandbox.
-  - type: com.docker.sandbox/credential@1
-    description: Atlassian API token (base64 of email:token) for the Rovo MCP server
-    config:
-      service: atlassian-mcp
-      phase: runtime
-      apiKey:
-        proxyManaged: true
-        inject:
-          - {domain: mcp.atlassian.com, header: Authorization, format: "Basic %s"}
 
   - type: com.docker.sandbox/lifecycle@1
     config:
@@ -88,7 +75,6 @@ capabilities:
               try { c = JSON.parse(fs.readFileSync(p, "utf8")); } catch {}
               c.mcpServers = Object.assign(c.mcpServers || {}, {
                 "workday-extend": { type: "local", command: "wdx", args: ["mcp"], tools: ["*"] },
-                "atlassian": { type: "http", url: "https://mcp.atlassian.com/v2/mcp", tools: ["*"] },
               });
               fs.writeFileSync(p, JSON.stringify(c, null, 2) + "\n");
             '
