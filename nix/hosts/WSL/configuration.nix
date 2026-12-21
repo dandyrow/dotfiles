@@ -53,23 +53,9 @@ in
     ];
   };
 
-  systemd.services.sbx-daemon = {
-    description = "Docker Sandboxes daemon (sbx)";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
-    path = [ pkgs.git ];
-    serviceConfig = {
-      Type = "simple";
-      User = primaryUser;
-      ExecStart = "${pkgs.docker-sbx}/bin/sbx daemon start";
-      ExecStop = "${pkgs.docker-sbx}/bin/sbx daemon stop";
-      Restart = "on-failure";
-      RestartSec = "5s";
-    };
-  };
+  sbx.enable = true;
 
   environment.systemPackages = with pkgs; [
-    docker-sbx
     awscli2
   ];
 
